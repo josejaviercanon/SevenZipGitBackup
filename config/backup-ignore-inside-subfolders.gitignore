@@ -1,0 +1,16 @@
+# Tier 2: recursive patterns applied at every depth below the source root.
+
+node_modules/
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Tt]est[Rr]esults/
+[Pp]ackages/
+.vs/
+__pycache__/
+.cache/
+*.tmp
+*.log

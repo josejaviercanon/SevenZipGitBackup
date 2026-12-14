@@ -1,0 +1,22 @@
+{
+  "sourcePath": "D:\\Projects",
+  "destinationDir": "E:\\Backups\\Projects",
+  "archivePrefix": "Projects",
+  "compressionPreset": "max",
+  "volumeSizes": ["4g"],
+  "encrypt": true,
+  "headerEncryption": true,
+  "passwordDpapiFile": "C:\\Users\\Me\\.szbackup\\projects.dpapi",
+  "rootIgnoreFile": "backup-ignore-folders-root.gitignore",
+  "subfolderIgnoreFile": "backup-ignore-inside-subfolders.gitignore",
+  "rootGitignoreStandardMode": false,
+  "scanSubfolderGitignores": true,
+  "subfolderGitignoreAllRules": false,
+  "verify": true,
+  "generateChecksum": true,
+  "keepLast": 5,
+  "saveManifest": true,
+  "processPriority": "BelowNormal",
+  "preserveTimestamps": true,
+  "lockedFiles": true
+}

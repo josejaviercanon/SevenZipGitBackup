@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/SevenZipGitBackup/SevenZipGitBackup.csproj" />
+  <Project Path="tests/SevenZipGitBackup.Tests/SevenZipGitBackup.Tests.csproj" />
+  <Project Path="tests/SevenZipGitBackup.TestStub/SevenZipGitBackup.TestStub.csproj" />
+  <Project Path="tests/SevenZipProbeShim/SevenZipProbeShim.csproj" />
+</Solution>

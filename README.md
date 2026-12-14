@@ -339,5 +339,15 @@ so profiles are human-friendly and 100% Native AOT compatible.
 
 ---
 
+## 11. Implementation
+
+The implemented source tree, operator guide, and architecture notes live in `src/`, `tests/`, and `docs/`:
+
+- `docs/USAGE.md` — operator guide (flags, profiles, passwords, retention, troubleshooting).
+- `docs/ARCHITECTURE.md` — pipeline, ignore engine, 7-Zip orchestration, build commands.
+- `AGENTS.md` — short context for automated contributors.
+
+---
+
 
 ---

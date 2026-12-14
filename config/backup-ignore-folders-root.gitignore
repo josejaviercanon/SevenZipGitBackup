@@ -1,0 +1,26 @@
+# Tier 1: root-anchored ignore patterns.
+# Patterns without a leading "**/" are anchored to the backup source root.
+# Patterns starting with "**/" match at any depth.
+
+# Version control
+.git/
+.github/
+.gitignore
+
+# Build output at the source root only
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Tt]est[Rr]esults/
+[Pp]ackages/
+.vs/
+.vscode/
+.idea/
+
+# Root-level artifacts
+*.user
+*.suo
+*.log
+*.tmp
+*.bak
