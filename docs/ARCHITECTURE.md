@@ -79,7 +79,6 @@ The live end-to-end test uses the installed `7z.exe` and returns early when it i
 
 ## Toolchain notes
 
-- `global.json` pins SDK `10.0.302`.
-- `RuntimeFrameworkVersion` is pinned to `10.0.16` because SDK `10.0.302` bundles `Microsoft.DotNet.ILCompiler` `10.0.10`, which has a known vulnerability.
-- SourceLink is disabled in `Directory.Build.props` because this repository uses SHA-256 commit ids that SDK `10.0.302` SourceLink rejects.
+- `global.json` pins SDK `10.0.405`, which bundles runtime and ILCompiler `10.0.16`.
+- SourceLink is disabled in `Directory.Build.props` because this repository uses SHA-256 commit ids that SDK SourceLink rejects.
 - JSON uses a source-generated `JsonSerializerContext`; there is no reflection-based serialization.

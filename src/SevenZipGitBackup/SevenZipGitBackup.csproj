@@ -8,8 +8,6 @@
     <RootNamespace>SevenZipGitBackup</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <EnableConfigurationBindingGenerator>false</EnableConfigurationBindingGenerator>
-    <!-- SDK 10.0.302 bundles ILCompiler 10.0.10 (GHSA-p3jp-9v83-76w9); pin the patched runtime. -->
-    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
   </PropertyGroup>
 
   <ItemGroup>

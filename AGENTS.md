@@ -15,7 +15,7 @@ dotnet test SevenZipGitBackup.slnx --filter "FullyQualifiedName~RetentionManager
 dotnet publish src/SevenZipGitBackup/SevenZipGitBackup.csproj -c Release -r win-x64 -o artifacts/win-x64
 ```
 
-`TreatWarningsAsErrors=true`; a warning fails the build. `global.json` pins SDK 10.0.302. Live e2e tests need `C:\Program Files\7-Zip\7z.exe` and return early when absent.
+`TreatWarningsAsErrors=true`; a warning fails the build. `global.json` pins SDK 10.0.405. Live e2e tests need `C:\Program Files\7-Zip\7z.exe` and return early when absent.
 
 ## Non-negotiable invariants
 
@@ -34,5 +34,5 @@ dotnet publish src/SevenZipGitBackup/SevenZipGitBackup.csproj -c Release -r win-
 - Archive naming defaults to overwriting `<prefix>.7z` (warn first). `--suffix compact|iso` adds a timestamp. Retention groups `.7z`, `.7z.NNN`, `.sha256`, `.manifest.txt` as one set.
 - Tier 1 is root-anchored (unless `--root-gitignore-standard-mode`); Tier 2 is forced recursive; Tier 3 is scoped per `.gitignore` directory. Root `.gitignore` is loaded as a Tier 3 scope.
 - Locator requires 7-Zip >= 24. `--verify` defaults true; `--checksum` defaults true.
-- SDK 10.0.302 bundles vulnerable ILCompiler 10.0.10, so `RuntimeFrameworkVersion` is pinned to 10.0.16. SourceLink is disabled because this repo uses SHA-256 commit ids that SDK 10.0.302 rejects.
+- SDK 10.0.405 bundles runtime and ILCompiler 10.0.16. SourceLink is disabled because this repo uses SHA-256 commit ids that SDK SourceLink rejects.
 - Tests locate the stub apphost with a glob under `tests/SevenZipGitBackup.TestStub/bin`; do not hardcode a configuration.

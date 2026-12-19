@@ -259,6 +259,7 @@ The `--preset` option maps to scientifically balanced LZMA2 parameter tuples, wh
 
 1. **Default / `backup` command:** Runs the backup pipeline.
 * Minimum required parameters: `--source` (`-s`), `--destination` (`-d`), and (when `--encrypt` is enabled) a password from `--password-env`, `--password-dpapi-file`, `--native-password-prompt`, or interactive prompt.
+* Path quoting for `--source` and `--destination`: Windows treats a backslash before a closing quote as an escaped quote. For paths with spaces, use forward slashes (`"C:/My Data/My Project/"`) or omit the trailing backslash (`"C:\My Data\My Project"`). For drive roots, use `F:\` without quotes or `F:/` inside quotes.
 * Additional flags: `--prefix`, `--preset`, `--level`, `--dict-size`, `--word-size`, `--solid-size`, `--threads`, `--volume-size` (`-v`), `--encrypt` / `--no-encrypt`, `--no-header-encryption`, `--password-env`, `--password-dpapi-file`, `--native-password-prompt`, `--root-ignore-file`, `--subfolder-ignore-file`, `--root-gitignore-standard-mode`, `--no-subfolder-gitignores`, `--subfolder-gitignore-all-rules`, `--verify` / `--no-verify`, `--checksum` / `--no-checksum`, `--keep-last`, `--save-manifest`, `--priority`, `--temp-dir`, `--profile`, `--sevenzip-path`, `--dry-run`, `--fail-on-warning`, `--non-interactive`, `--verbose`.
 
 

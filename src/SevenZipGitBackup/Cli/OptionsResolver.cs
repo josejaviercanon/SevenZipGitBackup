@@ -28,7 +28,8 @@ public sealed class OptionsResolver(IInteractiveConsole console)
 
         if (!Directory.Exists(source))
         {
-            throw new BackupConfigurationException($"Source directory does not exist: {source}");
+            throw new BackupConfigurationException(
+                $"Source directory does not exist: {source}. {PathInputGuidance.Rule}");
         }
 
         source = Path.GetFullPath(source);
@@ -51,7 +52,8 @@ public sealed class OptionsResolver(IInteractiveConsole console)
             }
             else
             {
-                throw new BackupConfigurationException($"Destination directory does not exist: {destination}");
+                throw new BackupConfigurationException(
+                    $"Destination directory does not exist: {destination}. {PathInputGuidance.Rule}");
             }
         }
 

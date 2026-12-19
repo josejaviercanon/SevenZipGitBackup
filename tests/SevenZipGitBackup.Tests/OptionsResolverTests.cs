@@ -119,6 +119,40 @@ public sealed class OptionsResolverTests
         Assert.Throws<BackupConfigurationException>(() => new OptionsResolver(new FakeConsole()).Resolve(null, cli));
     }
 
+    [Fact]
+    public void MissingSourceErrorIncludesPathQuotingGuidance()
+    {
+        using var temp = new TempDirectory();
+        var cli = new BackupCliOverrides
+        {
+            Source = Path.Combine(temp.Path, "missing"),
+            Destination = temp.CreateDirectory("dest"),
+            NonInteractive = true,
+            Encrypt = false
+        };
+
+        var ex = Assert.Throws<BackupConfigurationException>(() => new OptionsResolver(new FakeConsole()).Resolve(null, cli));
+
+        Assert.Contains(PathInputGuidance.Rule, ex.Message);
+    }
+
+    [Fact]
+    public void MissingDestinationErrorIncludesPathQuotingGuidance()
+    {
+        using var temp = new TempDirectory();
+        var cli = new BackupCliOverrides
+        {
+            Source = temp.CreateDirectory("src"),
+            Destination = Path.Combine(temp.Path, "missing-dest"),
+            NonInteractive = true,
+            Encrypt = false
+        };
+
+        var ex = Assert.Throws<BackupConfigurationException>(() => new OptionsResolver(new FakeConsole()).Resolve(null, cli));
+
+        Assert.Contains(PathInputGuidance.Rule, ex.Message);
+    }
+
     [Theory]
     [InlineData("compact", "_\\d{8}_\\d{6}$")]
     [InlineData("iso", "-\\d{4}-\\d{2}-\\d{2}$")]

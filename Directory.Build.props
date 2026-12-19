@@ -5,7 +5,7 @@
     <LangVersion>14</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
-    <!-- Repo uses SHA-256 commit ids; SDK 10.0.302 SourceLink rejects 64-char revisions. -->
+    <!-- Repo uses SHA-256 commit ids; SDK SourceLink rejects 64-char revisions. -->
     <EnableSourceLink>false</EnableSourceLink>
     <PublishRepositoryUrl>false</PublishRepositoryUrl>
   </PropertyGroup>

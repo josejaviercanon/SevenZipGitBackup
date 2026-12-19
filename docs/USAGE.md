@@ -27,6 +27,15 @@ szbackup
 
 The default command is `backup`; `szbackup backup ...` is equivalent.
 
+## Path quoting for source and destination
+
+Windows treats a backslash before a closing quote as an escaped quote. A quoted path ending in a single `\` merges later arguments into the path.
+
+- Paths with spaces: use forward slashes (`"C:/My Data/My Project/"`) or omit the trailing backslash (`"C:\My Data\My Project"`).
+- Drive roots: use `F:\` without quotes or `F:/` inside quotes.
+
+This applies to both `--source` and `--destination`.
+
 ## Archive naming and overwrite behaviour
 
 By default the archive is `<destination>\<prefix>.7z` and an existing set with that name is overwritten. A warning is printed before the scan when a set already exists.
@@ -136,3 +145,4 @@ CLI values override profile values. Relative ignore-file paths are resolved next
 - **Backup is slow on a repository with `**/` negations**: the scanner descends into ignored directories when a recursive negation could re-include a descendant. This is intentional; correctness wins over pruning.
 - **Long paths**: the executable manifest sets `longPathAware=true`. Windows still needs long-path support enabled for the machine.
 - **Skipped junction/symlink**: reparse points are skipped unless `--follow-symlinks` is set.
+- **Source or destination path swallowed later flags**: a quoted path ended in a single backslash. Use forward slashes (`"C:/My Data/My Project/"`) or omit the trailing backslash (`"C:\My Data\My Project"`). For drive roots, use `F:\` without quotes or `F:/` inside quotes.

@@ -247,8 +247,14 @@ public static class BackupCommandFactory
 
     private sealed class BackupOptionSet
     {
-        public Option<string?> Source { get; } = new("--source", "-s") { Description = "Source folder or drive root." };
-        public Option<string?> Destination { get; } = new("--destination", "-d") { Description = "Destination backup folder." };
+        public Option<string?> Source { get; } = new("--source", "-s")
+        {
+            Description = "Source folder or drive root. " + PathInputGuidance.Rule
+        };
+        public Option<string?> Destination { get; } = new("--destination", "-d")
+        {
+            Description = "Destination backup folder. " + PathInputGuidance.Rule
+        };
         public Option<string?> Prefix { get; } = new("--prefix") { Description = "Archive file name prefix." };
         public Option<string?> Preset { get; } = new("--preset") { Description = "Compression preset: store, fast, balanced, max, ultra." };
         public Option<string[]> VolumeSizes { get; } = new("--volume-size", "-v")
