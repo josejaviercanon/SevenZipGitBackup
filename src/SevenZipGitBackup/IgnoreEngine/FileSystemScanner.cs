@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO.Enumeration;
 using System.Text;
 using SevenZipGitBackup.Configuration;
@@ -33,10 +34,25 @@ public sealed class FileSystemScanner
     private int _reparseSkipped;
     private int _pruned;
     private int _scopedGitignoreCount;
+    private Action<ScanProgress>? _progress;
+    private long _progressIntervalTicks;
+    private long _lastProgressTimestamp;
+    private int _directoriesScanned;
+    private int _includedFileCount;
 
-    public ScanResult Scan(BackupOptions options, CancellationToken cancellationToken)
+    public ScanResult Scan(
+        BackupOptions options,
+        CancellationToken cancellationToken,
+        Action<ScanProgress>? progress = null,
+        TimeSpan? progressInterval = null)
     {
         _options = options;
+        _progress = progress;
+        var interval = progressInterval ?? TimeSpan.FromSeconds(1);
+        _progressIntervalTicks = Math.Max(0, (long)(interval.TotalSeconds * Stopwatch.Frequency));
+        _lastProgressTimestamp = Stopwatch.GetTimestamp();
+        _directoriesScanned = 0;
+        _includedFileCount = 0;
         _sourceRoot = Path.GetFullPath(options.SourcePath);
         _sourceIsDriveRoot = string.Equals(
             Path.TrimEndingDirectorySeparator(_sourceRoot),
@@ -57,6 +73,7 @@ public sealed class FileSystemScanner
         _evaluator = new ThreeTierIgnoreEvaluator(tier1.Rules, tier2.Rules, options.SubfolderGitignoreAllRules);
 
         VisitDirectory(_sourceRoot, string.Empty, isRoot: true, directoryIgnored: false, cancellationToken);
+        ReportProgress(force: true);
 
         return new ScanResult(
             _included,
@@ -95,6 +112,8 @@ public sealed class FileSystemScanner
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        _directoriesScanned++;
+        ReportProgress();
 
         var pushedScope = false;
         if (_options.ScanSubfolderGitignores)
@@ -179,7 +198,9 @@ public sealed class FileSystemScanner
                 }
 
                 _included.Add(relative.Replace('/', '\\'));
+                _includedFileCount++;
                 _totalBytes += entry.Length;
+                ReportProgress();
                 includedCount++;
             }
 
@@ -277,6 +298,23 @@ public sealed class FileSystemScanner
     {
         var top = relative.Split('/', 2)[0];
         _topExcluded[top] = _topExcluded.GetValueOrDefault(top) + 1;
+    }
+
+    private void ReportProgress(bool force = false)
+    {
+        if (_progress is null)
+        {
+            return;
+        }
+
+        var now = Stopwatch.GetTimestamp();
+        if (!force && now - _lastProgressTimestamp < _progressIntervalTicks)
+        {
+            return;
+        }
+
+        _lastProgressTimestamp = now;
+        _progress(new ScanProgress(_includedFileCount, _totalBytes, _directoriesScanned));
     }
 
     private static string? SafeResolveTarget(string path)

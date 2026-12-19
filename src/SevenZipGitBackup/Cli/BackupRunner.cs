@@ -63,7 +63,15 @@ public sealed class BackupRunner(IInteractiveConsole console)
                 encounteredWarnings = true;
             }
 
-            var scan = new FileSystemScanner().Scan(options, cancellationToken);
+            ScanResult scan;
+            using (var scanStatus = StartStatus("Scanning source..."))
+            {
+                scan = new FileSystemScanner().Scan(
+                    options,
+                    cancellationToken,
+                    progress => scanStatus?.UpdateScanProgress(progress));
+            }
+
             foreach (var warning in scan.Warnings)
             {
                 Console.Error.WriteLine("Warning: " + warning);
@@ -94,15 +102,34 @@ public sealed class BackupRunner(IInteractiveConsole console)
             }
 
             var runner = new SevenZipProcessRunner();
-            var outcome = await runner.RunAsync(
-                location.ExecutablePath,
-                arguments,
-                options.SourcePath,
-                password?.Secret,
-                password?.NativePrompt ?? false,
-                verifyMode: false,
-                cancellationToken,
-                priority: options.Priority).ConfigureAwait(false);
+            ProcessOutcome outcome;
+            if (password?.NativePrompt == true)
+            {
+                Console.Out.WriteLine("7-Zip will now prompt for the archive password.");
+                outcome = await runner.RunAsync(
+                    location.ExecutablePath,
+                    arguments,
+                    options.SourcePath,
+                    password.Secret,
+                    nativePasswordPrompt: true,
+                    verifyMode: false,
+                    cancellationToken,
+                    priority: options.Priority).ConfigureAwait(false);
+            }
+            else
+            {
+                using var archiveStatus = StartStatus(
+                    options.Encrypt ? "Creating encrypted archive..." : "Creating archive...");
+                outcome = await runner.RunAsync(
+                    location.ExecutablePath,
+                    arguments,
+                    options.SourcePath,
+                    password?.Secret,
+                    nativePasswordPrompt: false,
+                    verifyMode: false,
+                    cancellationToken,
+                    priority: options.Priority).ConfigureAwait(false);
+            }
 
             if (options.Verbose)
             {
@@ -137,12 +164,27 @@ public sealed class BackupRunner(IInteractiveConsole console)
             if (options.Verify)
             {
                 var verifier = new ArchiveVerifier(runner);
-                var verification = await verifier.VerifyAsync(
-                    options,
-                    location.ExecutablePath,
-                    options.ArchiveBasePath + ".7z",
-                    password ?? new ResolvedPassword(null, false),
-                    cancellationToken).ConfigureAwait(false);
+                VerificationResult verification;
+                if (password?.NativePrompt == true)
+                {
+                    Console.Out.WriteLine("7-Zip will now prompt for the archive password to verify.");
+                    verification = await verifier.VerifyAsync(
+                        options,
+                        location.ExecutablePath,
+                        options.ArchiveBasePath + ".7z",
+                        password,
+                        cancellationToken).ConfigureAwait(false);
+                }
+                else
+                {
+                    using var verificationStatus = StartStatus("Verifying archive...");
+                    verification = await verifier.VerifyAsync(
+                        options,
+                        location.ExecutablePath,
+                        options.ArchiveBasePath + ".7z",
+                        password ?? new ResolvedPassword(null, false),
+                        cancellationToken).ConfigureAwait(false);
+                }
 
                 if (!verification.Success)
                 {
@@ -154,7 +196,12 @@ public sealed class BackupRunner(IInteractiveConsole console)
 
             if (options.GenerateChecksum)
             {
-                var checksumPath = ChecksumGenerator.Generate(options.ArchiveBasePath);
+                string checksumPath;
+                using (var checksumStatus = StartStatus("Generating SHA-256 checksum..."))
+                {
+                    checksumPath = ChecksumGenerator.Generate(options.ArchiveBasePath);
+                }
+
                 if (options.Verbose)
                 {
                     Console.Out.WriteLine("Checksum: " + checksumPath);
@@ -216,6 +263,9 @@ public sealed class BackupRunner(IInteractiveConsole console)
             password?.Secret?.Dispose();
         }
     }
+
+    private ConsoleStatusLine? StartStatus(string phase)
+        => ConsoleStatusLine.TryStart(console.IsInteractive, phase);
 
     private static void PrintScanSummary(BackupOptions options, ScanResult scan)
     {

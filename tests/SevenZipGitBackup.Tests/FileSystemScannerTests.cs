@@ -146,6 +146,59 @@ public sealed class FileSystemScannerTests
         Assert.True(result.SkippedReparsePointCount >= 0);
     }
 
+    [Fact]
+    public void ProgressCallbackReportsFinalTotals()
+    {
+        using var temp = new TempDirectory();
+        var source = temp.CreateDirectory("src");
+        temp.CreateFile("src/a.txt", "hello");
+        temp.CreateFile("src/sub/b.bin", "world");
+        var options = TestOptions.Create(source, temp.CreateDirectory("dest")) with
+        {
+            RootIgnoreFile = temp.CreateFile("root.gitignore", ""),
+            SubfolderIgnoreFile = temp.CreateFile("tier2.gitignore", "")
+        };
+        var updates = new List<ScanProgress>();
+
+        var result = new FileSystemScanner().Scan(
+            options,
+            CancellationToken.None,
+            updates.Add,
+            TimeSpan.FromSeconds(10));
+
+        var final = Assert.Single(updates);
+        Assert.Equal(2, final.FilesScanned);
+        Assert.Equal(10, final.BytesScanned);
+        Assert.Equal(2, final.DirectoriesScanned);
+        Assert.Equal(result.FileCount, final.FilesScanned);
+        Assert.Equal(result.TotalBytes, final.BytesScanned);
+    }
+
+    [Fact]
+    public void ProgressCallbackReportsIncrementalUpdatesAndThrottles()
+    {
+        using var temp = new TempDirectory();
+        var source = temp.CreateDirectory("src");
+        temp.CreateFile("src/a.txt", "a");
+        temp.CreateFile("src/b.txt", "bb");
+        temp.CreateFile("src/c.txt", "ccc");
+        var options = TestOptions.Create(source, temp.CreateDirectory("dest")) with
+        {
+            RootIgnoreFile = temp.CreateFile("root.gitignore", ""),
+            SubfolderIgnoreFile = temp.CreateFile("tier2.gitignore", "")
+        };
+
+        var throttled = new List<ScanProgress>();
+        new FileSystemScanner().Scan(options, CancellationToken.None, throttled.Add, TimeSpan.FromSeconds(10));
+        Assert.Single(throttled);
+
+        var incremental = new List<ScanProgress>();
+        new FileSystemScanner().Scan(options, CancellationToken.None, incremental.Add, TimeSpan.Zero);
+        Assert.True(incremental.Count > 1);
+        Assert.Equal(0, incremental[0].FilesScanned);
+        Assert.Equal(3, incremental[^1].FilesScanned);
+    }
+
     private static int RunMklink(string link, string target)
     {
         try

@@ -36,6 +36,10 @@ Windows treats a backslash before a closing quote as an escaped quote. A quoted 
 
 This applies to both `--source` and `--destination`.
 
+## Interactive progress
+
+During interactive runs, long phases show a single status line refreshed once per second. The line shows elapsed time, and the scan phase also shows files and bytes processed. It is cleared before normal output, errors, and any 7-Zip handoff or password prompt. Non-interactive and redirected runs print no status line.
+
 ## Archive naming and overwrite behaviour
 
 By default the archive is `<destination>\<prefix>.7z` and an existing set with that name is overwritten. A warning is printed before the scan when a set already exists.
